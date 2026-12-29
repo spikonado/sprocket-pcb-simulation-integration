@@ -10,15 +10,13 @@ fetch
 apply_patches "${PATCHES[@]}"
 credit "$SRC/COPYING"
 cd "$SRC"
-configure_args=()
 if [ "$(uname)" = Linux ]; then
 	# HICUM's C++ adds -lstdc++ to LIBS, which -static-libstdc++ doesn't cover.
-	configure_args+=(ac_cv_lib_stdcpp_main=no LIBS=-l:libstdc++.a)
+	export ac_cv_lib_stdcpp_main=no LIBS=-l:libstdc++.a
 fi
 # Batch use only, so no X11, readline, or FFTW. Code models load from $SPICE_LIB_DIR/../../lib/ngspice.
 ./configure --prefix="$ROOT/ngspice" --disable-dependency-tracking --enable-xspice --enable-cider \
-	--enable-osdi --disable-openmp --with-x=no --with-readline=no --with-editline=no --with-fftw3=no \
-	"${configure_args[@]}"
+	--enable-osdi --disable-openmp --with-x=no --with-readline=no --with-editline=no --with-fftw3=no
 make -j"$JOBS"
 make install-strip
 rm -rf "$ROOT/ngspice/include" "$ROOT/ngspice/lib/pkgconfig" "$ROOT/ngspice/share/man"

@@ -14,7 +14,7 @@ export LDFLAGS="${LDFLAGS:-} -pthread"
 # Headless with the OCC kernel. Contrib libraries build from Gmsh's tree; options that would link
 # system libraries are off, and zlib, which Netgen needs, is the static one built above.
 cmake -S "$SRC" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$ROOT/gmsh" \
-	-DCMAKE_PREFIX_PATH="$WORK/occt" -DZLIB_INCLUDE_DIR="$WORK/zlib/include" \
+	-DGMSH_RELEASE=ON -DCMAKE_PREFIX_PATH="$WORK/occt" -DZLIB_INCLUDE_DIR="$WORK/zlib/include" \
 	-DZLIB_LIBRARY="$WORK/zlib/lib/libz.a" \
 	-DENABLE_OCC=ON -DENABLE_OCC_STATIC=ON -DENABLE_OCC_CAF=OFF -DENABLE_FLTK=OFF -DENABLE_OPENMP=OFF \
 	-DENABLE_BLAS_LAPACK=OFF -DENABLE_CGNS=OFF -DENABLE_MED=OFF -DENABLE_MMG=OFF -DENABLE_FFMPEG=OFF \
