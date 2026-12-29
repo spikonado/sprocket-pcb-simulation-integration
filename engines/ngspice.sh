@@ -18,5 +18,13 @@ fi
 ./configure --prefix="$ROOT/ngspice" --disable-dependency-tracking --enable-xspice --enable-cider \
 	--enable-osdi --disable-openmp --with-x=no --with-readline=no --with-editline=no --with-fftw3=no
 make -j"$JOBS"
-make install-strip
+if [ "$(uname)" = Darwin ]; then
+	# Code models link with -undefined suppress, so a full strip can't drop the symbols they reference.
+	make install
+	strip "$ROOT/ngspice/bin/ngspice"
+	strip -x "$ROOT"/ngspice/lib/ngspice/*.cm
+	codesign -f -s - "$ROOT/ngspice/bin/ngspice" "$ROOT"/ngspice/lib/ngspice/*.cm
+else
+	make install-strip
+fi
 rm -rf "$ROOT/ngspice/include" "$ROOT/ngspice/lib/pkgconfig" "$ROOT/ngspice/share/man"
