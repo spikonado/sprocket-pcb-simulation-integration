@@ -9,6 +9,8 @@ source "$(dirname "$0")/../lib.sh"
 "$REPO/deps/zlib.sh"
 fetch
 credit "$SRC/LICENSE.txt" "$SRC/CREDITS.txt"
+# The discrete CAD modeler uses std::thread without linking threads, which glibc before 2.34 needs.
+export LDFLAGS="${LDFLAGS:-} -pthread"
 # Headless with the OCC kernel. Contrib libraries build from Gmsh's tree; options that would link
 # system libraries are off, and zlib, which Netgen needs, is the static one built above.
 cmake -S "$SRC" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$ROOT/gmsh" \
