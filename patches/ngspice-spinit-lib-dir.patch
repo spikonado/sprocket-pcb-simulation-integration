@@ -1,0 +1,38 @@
+diff --git a/src/frontend/cpitf.c b/src/frontend/cpitf.c
+index eb047f5..13cf681 100644
+--- a/src/frontend/cpitf.c
++++ b/src/frontend/cpitf.c
+@@ -245,6 +245,8 @@ ft_cpinit(void)
+        Spice_Lib_Dir has been set to NGSPICEDATADIR in conf.c,
+        may be overridden by environmental variable SPICE_LIB_DIR in ivars().
+        Lib_Path has been set to Spice_Lib_Dir adding /scripts in ivars() */
++    cp_vset("spice_lib_dir", CP_STRING, Spice_Lib_Dir);
++
+     if (Lib_Path && *Lib_Path) {
+         /* set variable 'sourcepath' */
+         if (Inp_Path && *Inp_Path)
+diff --git a/src/spinit.in b/src/spinit.in
+index ec47bd9..fb6917c 100644
+--- a/src/spinit.in
++++ b/src/spinit.in
+@@ -19,13 +19,13 @@ unset osdi_enabled
+ * Load the codemodels
+ if $?xspice_enabled
+ 
+-@XSPICEINIT@ codemodel @pkglibdir@/spice2poly.cm
+-@XSPICEINIT@ codemodel @pkglibdir@/analog.cm
+-@XSPICEINIT@ codemodel @pkglibdir@/digital.cm
+-@XSPICEINIT@ codemodel @pkglibdir@/xtradev.cm
+-@XSPICEINIT@ codemodel @pkglibdir@/xtraevt.cm
+-@XSPICEINIT@ codemodel @pkglibdir@/table.cm
+-@XSPICEINIT@ codemodel @pkglibdir@/tlines.cm
++@XSPICEINIT@ codemodel $spice_lib_dir/../../lib/ngspice/spice2poly.cm
++@XSPICEINIT@ codemodel $spice_lib_dir/../../lib/ngspice/analog.cm
++@XSPICEINIT@ codemodel $spice_lib_dir/../../lib/ngspice/digital.cm
++@XSPICEINIT@ codemodel $spice_lib_dir/../../lib/ngspice/xtradev.cm
++@XSPICEINIT@ codemodel $spice_lib_dir/../../lib/ngspice/xtraevt.cm
++@XSPICEINIT@ codemodel $spice_lib_dir/../../lib/ngspice/table.cm
++@XSPICEINIT@ codemodel $spice_lib_dir/../../lib/ngspice/tlines.cm
+ 
+ end
+ 
