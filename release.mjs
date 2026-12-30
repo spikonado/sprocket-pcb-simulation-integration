@@ -1,7 +1,7 @@
-// Releases the PCB simulation engines to a GitHub release of this repository. A release holds one
-// archive per platform, built and smoke-tested by .github/workflows/release.yml, and manifest.json.
-// Every upstream version is pinned in engines/*.sh and deps/*.sh, so any change to the build files
-// bumps the minor version.
+// Releases PCB Simulation, pcb-sim and its engines, to a GitHub release of this repository. A
+// release holds one archive per platform, built and smoke-tested by .github/workflows/release.yml,
+// and manifest.json. Every upstream version is pinned in engines/*.sh, deps/*.sh, and
+// pcb-sim/Cargo.lock, so any change to the build files bumps the minor version.
 // Usage: bun release.mjs plan, which prints version=<next version> unless the latest release is
 // current, then bun release.mjs publish <version> <directory with the archives>.
 // Needs bun, gh, and git.
@@ -22,6 +22,7 @@ const BUILD_FILES = [
 	'engines',
 	'deps',
 	'patches',
+	'pcb-sim',
 	'smoke',
 	'smoke-test.py',
 	'release.mjs',
@@ -96,14 +97,14 @@ function nextMinor(version) {
 }
 
 function assetName(version, platform) {
-	return `pcb-simulation-engines-${version}-${platform}.tar.gz`;
+	return `pcb-simulation-${version}-${platform}.tar.gz`;
 }
 
 function releaseNotes(engines, libraries, buildCommit) {
 	const list = (pins) => pins.map((pin) => `- ${pin.name} ${pin.version}: ${pin.url}`);
 
 	return [
-		`Relocatable, headless builds of ${engines.map((pin) => `${pin.name} ${pin.version}`).join(' and ')} for ${PLATFORMS.join(', ')}, from these upstream sources:`,
+		`\`pcb-sim\` with relocatable, headless builds of ${engines.map((pin) => `${pin.name} ${pin.version}`).join(' and ')} for ${PLATFORMS.join(', ')}, from these upstream sources:`,
 		'',
 		...list(engines),
 		'',
@@ -127,7 +128,7 @@ async function plan() {
 	}
 
 	if (!changedSince(previous.buildCommit, BUILD_FILES)) {
-		console.error(`PCB simulation integration v${previous.version} is current.`);
+		console.error(`PCB Simulation v${previous.version} is current.`);
 
 		return undefined;
 	}
@@ -186,7 +187,7 @@ function publish(version, directory) {
 		],
 		{ stdio: ['ignore', 'inherit', 'inherit'] }
 	);
-	console.log(`Published PCB simulation integration ${tag}.`);
+	console.log(`Published PCB Simulation ${tag}.`);
 }
 
 const [command, ...args] = process.argv.slice(2);

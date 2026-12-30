@@ -1,6 +1,7 @@
-# Runs each engine from an unpacked archive the way Sprocket does, from outside the build prefix,
-# checks the results numerically, and checks every binary links only against OS libraries.
+# Runs pcb-sim and each engine from an unpacked archive the way Sprocket does, from outside the
+# build prefix, checks the results numerically, and checks every binary links only OS libraries.
 # Usage: python smoke-test.py <unpacked archive> <compiled smoke/osdi-resistor.c>
+import json
 import math
 import platform
 import re
@@ -17,8 +18,9 @@ shutil.copy(sys.argv[2], work / "rtest.osdi")
 NGSPICE = root / "ngspice" / "bin" / "ngspice"
 NGSPICE_ENV = {"SPICE_LIB_DIR": str(root / "ngspice" / "share" / "ngspice")}
 GMSH = root / "gmsh" / "bin" / "gmsh"
+PCB_SIM = root / "pcb-sim"
 
-LINUX_LIBRARIES = re.compile(r"(linux-vdso|ld-linux[-\w]*|libc|libm|libdl|libpthread|librt)\.so[.\d]*")
+LINUX_LIBRARIES = re.compile(r"(linux-vdso|ld-linux[-\w]*|libc|libm|libdl|libpthread|librt|libgcc_s)\.so[.\d]*")
 MACOS_LIBRARIES = ("/usr/lib/", "/System/")
 MACOS_MINIMUM = (13, 0)
 
@@ -77,6 +79,19 @@ def check_osdi():
         ".control\npre_osdi rtest.osdi\nop\nprint v(out)\n.endc\n.end\n",
     )
     check("OSDI divider v(out)", result("v(out)"), 7.5, 1e-6)
+
+
+def check_pcb_sim():
+    (work / "pcb-sim rc.cir").write_text("* rc\nV1 in 0 PULSE(0 1 0 1n 1n 1 2)\nR1 in out 1k\nC1 out 0 1u\n.end\n")
+    output = run(
+        [PCB_SIM, "circuit", "pcb-sim rc.cir", "--analysis", ".tran 5u 5m",
+         "--measure", "tran vtau FIND v(out) AT=1m", "--check", "vtau>0.63"],
+        {},
+    )
+    summary = json.loads(output)
+    if summary["verdict"] != "pass" or not Path(summary["analyses"][0]["plot"]).is_file():
+        sys.exit(f"pcb-sim didn't pass with a plot:\n{output}")
+    check("pcb-sim vtau", summary["measurements"]["vtau"], 1 - math.exp(-1), 1e-2)
 
 
 def msh_sections(path):
@@ -178,6 +193,7 @@ check_divider()
 check_rc()
 check_xspice()
 check_osdi()
+check_pcb_sim()
 check_gmsh()
 check_linux_libraries() if platform.system() == "Linux" else check_macos_libraries()
 print("Smoke test passed")

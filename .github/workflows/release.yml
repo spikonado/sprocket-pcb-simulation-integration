@@ -1,4 +1,4 @@
-name: Build and release PCB simulation engines
+name: Build and release PCB Simulation
 
 on:
   schedule:
@@ -12,6 +12,7 @@ on:
       - 'engines/**'
       - 'deps/**'
       - 'patches/**'
+      - 'pcb-sim/**'
       - 'smoke/**'
       - 'smoke-test.py'
       - 'release.mjs'
@@ -82,7 +83,7 @@ jobs:
           path: .work/occt
           key: ${{ steps.occt.outputs.cache-primary-key }}
 
-      - name: Build engines
+      - name: Build engines and pcb-sim
         run: $IN_BUILD_ENV ./build.sh "$PLATFORM" "$VERSION" dist
 
       - name: Build OSDI smoke-test model

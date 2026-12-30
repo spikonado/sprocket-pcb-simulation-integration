@@ -1,0 +1,25 @@
+[package]
+name = "pcb-sim"
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[lints.rust]
+unused = "deny"
+
+[dependencies]
+anyhow = "1.0.102"
+clap = { version = "4.5.60", features = ["derive"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+# For KiCad's stroke font. Re-pin when Sprocket changes it.
+sprocket-kicad = { git = "https://github.com/spikonado/sprocket", rev = "1bf7df87332b1cf4768e905fca2187a27c679839" }
+tiny-skia = { version = "0.11.4", default-features = false, features = ["std", "png-format"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[profile.release]
+strip = true
+lto = true

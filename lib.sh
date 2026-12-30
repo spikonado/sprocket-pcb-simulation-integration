@@ -14,6 +14,20 @@ sha256() {
 	if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
 }
 
+# Puts rustup on PATH, installing it into $WORK when the build environment has none.
+# pcb-sim/rust-toolchain.toml picks the toolchain.
+use_rustup() {
+	if command -v rustup >/dev/null; then
+		return
+	fi
+	export RUSTUP_HOME=$WORK/rustup CARGO_HOME=$WORK/cargo
+	if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+		curl --proto '=https' --tlsv1.2 --fail --silent --show-error https://sh.rustup.rs |
+			sh -s -- -y --quiet --profile minimal --default-toolchain none --no-modify-path
+	fi
+	export PATH=$CARGO_HOME/bin:$PATH
+}
+
 # Unpacks $URL, after checking it against $SHA256, into a fresh $SRC.
 fetch() {
 	local archive="$WORK/downloads/$NAME-$VERSION.tar.gz"
