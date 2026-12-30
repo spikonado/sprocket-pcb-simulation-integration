@@ -298,7 +298,7 @@ fn build_deck(
         // ngspice drops `.meas` results for all but one analysis type, so the control block
         // measures each one on its own analysis's plot.
         let analysis = words.next().unwrap_or_default().to_lowercase();
-        measurements.extend(words.next().map(str::to_lowercase));
+        let name = words.next().unwrap_or_default().to_lowercase();
         ensure!(
             !words
                 .next()
@@ -306,7 +306,11 @@ fn build_deck(
             "ngspice can't take PARAM measurements here. Check each measurement on its own: {line}"
         );
         let command = line.trim_start()[keyword.len()..].trim();
-        writeln!(control, "setplot {analysis}1\nmeas {command}")?;
+        writeln!(
+            control,
+            "echo {MEASUREMENT_MARKER}{name}\nsetplot {analysis}1\nmeas {command}"
+        )?;
+        measurements.push(name);
     }
     for analysis in analyses {
         text.push_str(&dotted(analysis, "."));
@@ -349,10 +353,26 @@ fn is_analysis(line: &str) -> bool {
     ANALYSES.contains(&word.to_lowercase().as_str())
 }
 
+/// Starts each measurement's part of the log, because ngspice prints `name = 0` after an error.
+const MEASUREMENT_MARKER: &str = "pcb-sim measures ";
+
 /// ngspice prints each measurement as `name = value`, sometimes followed by where it was taken.
 fn measured_value(log: &str, name: &str) -> Option<f64> {
-    log.lines().find_map(|line| {
-        let rest = line.trim_start().strip_prefix(name)?.trim_start();
+    let section: Vec<&str> = log
+        .lines()
+        .map(str::trim)
+        .skip_while(|line| line.strip_prefix(MEASUREMENT_MARKER) != Some(name))
+        .skip(1)
+        .take_while(|line| !line.starts_with(MEASUREMENT_MARKER))
+        .collect();
+    if section
+        .iter()
+        .any(|line| line.to_lowercase().starts_with("error"))
+    {
+        return None;
+    }
+    section.iter().find_map(|line| {
+        let rest = line.strip_prefix(name)?.trim_start();
         rest.strip_prefix('=')?
             .split_whitespace()
             .next()?

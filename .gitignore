@@ -1,3 +1,4 @@
 /.work/
 /dist/
 /pcb-sim/target/
+__pycache__/

@@ -5,10 +5,12 @@ use crate::Engines;
 
 #[test]
 fn reads_measurements_from_the_ngspice_log() {
-    let log = "  Measurements for Transient Analysis\n\
-               Error: no such vector as v(nope).\n \
-               .meas tran vbad find v(nope) at=1m failed!\n\
+    let log = "pcb-sim measures vbad\n\
+               Error: no such vector as v(nope).\n\
+               vbad                =  0.00000e+00\n\
+               pcb-sim measures vtau\n\
                vtau                =  6.321194e-01\n\
+               pcb-sim measures tr\n\
                tr                  =  2.197212e-03 targ=  2.302579e-03 trig=  1.053663e-04\n";
 
     assert_eq!(measured_value(log, "vtau"), Some(0.6321194));
